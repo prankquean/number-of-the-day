@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Число дня</title>
+<style>
+  body { font-family: sans-serif; text-align: center; padding: 40px 16px; background: #1e1e2e; color: #eee; }
+  input, button { font-size: 20px; padding: 8px 14px; border-radius: 8px; border: none; }
+  button { background: #7c5cff; color: white; cursor: pointer; }
+  #log { margin-top: 20px; font-size: 20px; line-height: 1.6; }
+</style>
+</head>
+<body>
+<h1>🔢 Число дня</h1>
+<p>Угадай число от 1 до 100 за 7 попыток. Число одно на всех и меняется каждый день.</p>
+<input id="guess" type="number" min="1" max="100">
+<button onclick="check()">Проверить</button>
+<div id="log"></div>
+<script>
+  // Число дня: считаем из сегодняшней даты, поэтому у всех оно одинаковое
+  const today = new Date().toISOString().slice(0, 10);
+  let seed = 0;
+  for (const ch of today) seed = (seed * 31 + ch.charCodeAt(0)) % 1000003;
+  const secret = seed % 100 + 1;
+
+  let tries = 0;
+  const marks = [];
+
+  function check() {
+    const g = Number(document.getElementById('guess').value);
+    if (!g || g < 1 || g > 100 || tries >= 7) return;
+    tries++;
+    const log = document.getElementById('log');
+    if (g === secret) {
+      marks.push('🟩');
+      log.innerHTML += `<p>${g}: угадал за ${tries}! 🎉</p><p>Число дня ${today}: ${marks.join('')}</p>`;
+      tries = 7; // игра окончена
+    } else {
+      marks.push(g < secret ? '⬆️' : '⬇️');
+      log.innerHTML += `<p>${g}: загаданное число ${g < secret ? 'больше' : 'меньше'}</p>`;
+      if (tries === 7) log.innerHTML += `<p>Попытки кончились, это было ${secret}</p>`;
+    }
+  }
+</script>
+</body>
+</html>
